@@ -11,6 +11,8 @@ import { ClaimBusinessModal } from './components/ClaimBusinessModal';
 import { BusinessDashboard } from './components/BusinessDashboard';
 import { AdminConsole } from './components/AdminConsole';
 import { ReportModal } from './components/ReportModal';
+import { AuthModal } from './components/AuthModal';
+import { useAuth } from './context/AuthContext';
 
 import { Place, ClaimSubmission, PlaceReport, MenuItem, District, Category } from './types';
 import { INITIAL_PLACES, INITIAL_SUBMISSIONS, INITIAL_REPORTS } from './data/mockData';
@@ -18,8 +20,10 @@ import { filterPlaces, sortPlaces, FilterCriteria } from './utils/filterEngine';
 import { Laptop, Flame, Sunset, Info, Shield, Compass } from 'lucide-react';
 
 export const App: React.FC = () => {
+  const { user } = useAuth();
   // Navigation Tab State
   const [currentTab, setCurrentTab] = useState<'beranda' | 'jelajah' | 'kategori' | 'tentang' | 'business' | 'admin'>('beranda');
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   // Master Data States
   const [places, setPlaces] = useState<Place[]>(INITIAL_PLACES);
@@ -253,6 +257,7 @@ export const App: React.FC = () => {
           }
         }}
         onOpenClaimModal={() => setIsClaimModalOpen(true)}
+        onOpenAuthModal={() => setIsAuthModalOpen(true)}
       />
 
       {/* Main Content Router */}
@@ -443,8 +448,8 @@ export const App: React.FC = () => {
               </div>
             )}
 
-            {/* VIEW 5: BUSINESS CENTER */}
-            {currentTab === 'business' && (
+            {/* VIEW 5: BUSINESS CENTER (OWNER ONLY) */}
+            {currentTab === 'business' && user?.role === 'OWNER' && (
               <BusinessDashboard
                 places={places}
                 onOpenPlaceDetail={(p) => setSelectedPlace(p)}
@@ -453,8 +458,8 @@ export const App: React.FC = () => {
               />
             )}
 
-            {/* VIEW 6: ADMIN CONSOLE */}
-            {currentTab === 'admin' && (
+            {/* VIEW 6: ADMIN CONSOLE (ADMIN ONLY) */}
+            {currentTab === 'admin' && user?.role === 'ADMIN' && (
               <AdminConsole
                 submissions={submissions}
                 reports={reports}
@@ -467,6 +472,18 @@ export const App: React.FC = () => {
                 onDeletePlace={handleDeletePlace}
               />
             )}
+
+            {/* Auth Modal */}
+            <AuthModal
+              isOpen={isAuthModalOpen}
+              onClose={() => setIsAuthModalOpen(false)}
+              onSuccess={(loggedUser) => {
+                setSelectedPlace(null);
+                if (loggedUser.role === 'ADMIN') setCurrentTab('admin');
+                else if (loggedUser.role === 'OWNER') setCurrentTab('business');
+                else setCurrentTab('beranda');
+              }}
+            />
           </>
         )}
 
