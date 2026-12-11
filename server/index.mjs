@@ -152,7 +152,7 @@ app.get('/api/admin/overview', authenticate, authorizeRoles('ADMIN'), (req, res)
   });
 });
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`NEMU API server running on http://localhost:${PORT}`);
   });
