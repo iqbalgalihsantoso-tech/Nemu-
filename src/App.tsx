@@ -12,6 +12,7 @@ import { BusinessDashboard } from './components/BusinessDashboard';
 import { AdminConsole } from './components/AdminConsole';
 import { ReportModal } from './components/ReportModal';
 import { AuthModal } from './components/AuthModal';
+import { EventsPage } from './components/EventsPage';
 import { useAuth } from './context/AuthContext';
 
 import { Place, ClaimSubmission, PlaceReport, MenuItem, District, Category } from './types';
@@ -22,7 +23,7 @@ import { Laptop, Flame, Sunset, Info, Shield, Compass } from 'lucide-react';
 export const App: React.FC = () => {
   const { user } = useAuth();
   // Navigation Tab State
-  const [currentTab, setCurrentTab] = useState<'beranda' | 'jelajah' | 'kategori' | 'tentang' | 'business' | 'admin'>('beranda');
+  const [currentTab, setCurrentTab] = useState<'beranda' | 'jelajah' | 'kategori' | 'event' | 'tentang' | 'business' | 'admin'>('beranda');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   // Master Data States
@@ -409,6 +410,16 @@ export const App: React.FC = () => {
                   ))}
                 </div>
               </div>
+            )}
+
+            {/* VIEW 4: TENTANG */}
+            {currentTab === 'event' && (
+              <EventsPage
+                onOpenPlaceById={(placeId) => {
+                  const found = places.find((p) => p.id === placeId);
+                  if (found) setSelectedPlace(found);
+                }}
+              />
             )}
 
             {/* VIEW 4: TENTANG */}

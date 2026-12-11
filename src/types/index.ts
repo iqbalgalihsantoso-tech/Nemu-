@@ -95,3 +95,50 @@ export interface PlaceReport {
   reportedAt: string;
   status: 'Baru' | 'Ditinjau' | 'Selesai Ditindaklanjuti';
 }
+
+export type EventCategory =
+  | 'Live Music'
+  | 'Promo Spesial'
+  | 'Entertainment'
+  | 'Gathering'
+  | 'Workshop'
+  | 'Festival'
+  | 'Competition'
+  | 'Anniversary'
+  | 'Grand Opening'
+  | 'Lainnya';
+
+export type EventStatus = 'draft' | 'pending' | 'published' | 'rejected' | 'completed' | 'cancelled';
+
+export interface NemuEvent {
+  id: string;
+  business_id: string;
+  owner_id: string;
+  title: string;
+  slug: string;
+  category: EventCategory;
+  description: string;
+  poster: string | null;
+  start_datetime: string;
+  end_datetime: string;
+  location: string;
+  ticket_type: 'gratis' | 'berbayar';
+  ticket_price: number;
+  registration_url: string | null;
+  contact_information: string | null;
+  additional_information: string | null;
+  status: EventStatus;
+  rejection_reason: string | null;
+  moderated_by: string | null;
+  moderated_at: string | null;
+  created_at: string;
+  updated_at: string;
+  business_name?: string;
+  business_slug?: string;
+  business_district?: string;
+  business_maps_url?: string;
+  business_address?: string;
+  business_phone?: string;
+  owner_name?: string;
+  owner_email?: string;
+}

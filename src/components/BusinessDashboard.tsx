@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { 
   Store, Eye, Navigation, MessageSquare, Plus, Edit3, CheckCircle, 
   Clock, Coffee, ExternalLink, ShieldCheck, AlertCircle, X, HelpCircle,
-  Tag, Save, FileText, Check, DollarSign, Sparkles
+  Tag, Save, FileText, Check, DollarSign, Sparkles, Calendar
 } from 'lucide-react';
 import { Place, MenuItem } from '../types';
+import { OwnerEventsPanel } from './OwnerEventsPanel';
 
 interface BusinessDashboardProps {
   places: Place[];
@@ -23,7 +24,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({
   const activePlace = places.find((p) => p.id === selectedPlaceId) || places[0];
 
   // Sidebar navigation state
-  const [activeNav, setActiveNav] = useState<'ringkasan' | 'profil' | 'menu' | 'jam' | 'promo'>('ringkasan');
+  const [activeNav, setActiveNav] = useState<'ringkasan' | 'profil' | 'menu' | 'jam' | 'events' | 'promo'>('ringkasan');
 
   // New Menu Item Modal State
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
@@ -234,6 +235,19 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({
           >
             <Clock className="w-4 h-4 text-slate-400" />
             <span>Jam Buka</span>
+          </button>
+
+          {/* Event Saya */}
+          <button
+            onClick={() => setActiveNav('events')}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-left ${
+              activeNav === 'events'
+                ? 'bg-nemu-navy text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            <Calendar className="w-4 h-4 text-nemu-accent" />
+            <span>Event Saya</span>
           </button>
 
           {/* Promo dengan Badge: Segera Hadir */}
@@ -522,7 +536,10 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({
             </div>
           )}
 
-          {/* 5. Promo & Voucher (Badge: Segera Hadir) */}
+          {/* 5. Event Saya */}
+          {activeNav === 'events' && <OwnerEventsPanel />}
+
+          {/* 6. Promo & Voucher (Badge: Segera Hadir) */}
           {activeNav === 'promo' && (
             <div className="bg-white p-8 rounded-3xl border border-slate-200/90 shadow-subtle text-center space-y-4 animate-fadeIn">
               <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">

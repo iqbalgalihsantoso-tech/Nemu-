@@ -3,9 +3,10 @@ import {
   ShieldCheck, Check, X, AlertTriangle, FileText, Search, 
   MapPin, Clock, Info, Building2, BarChart3, AlertCircle, 
   Eye, Trash2, Edit3, ChevronLeft, ChevronRight, CheckCircle2,
-  Lock, RotateCcw
+  Lock, RotateCcw, Calendar
 } from 'lucide-react';
 import { Place, ClaimSubmission, PlaceReport } from '../types';
+import { AdminEventsPanel } from './AdminEventsPanel';
 
 interface AdminConsoleProps {
   submissions: ClaimSubmission[];
@@ -30,7 +31,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   onTogglePlaceStatus,
   onDeletePlace,
 }) => {
-  const [activeTab, setActiveTab] = useState<'submissions' | 'places' | 'reports'>('submissions');
+  const [activeTab, setActiveTab] = useState<'submissions' | 'places' | 'reports' | 'events'>('submissions');
 
   // Search & Filter state for Places Table
   const [placeSearch, setPlaceSearch] = useState('');
@@ -205,7 +206,25 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
               {reports.length}
             </span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('events')}
+            className={`pb-3.5 text-xs sm:text-sm font-bold transition-all relative flex items-center gap-2 shrink-0 ${
+              activeTab === 'events'
+                ? 'text-nemu-navy border-b-2 border-nemu-navy font-extrabold'
+                : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5 text-nemu-accent" />
+            <span>Manajemen Event</span>
+          </button>
         </div>
+
+        {activeTab === 'events' && (
+          <div className="p-5 sm:p-6 animate-fadeIn">
+            <AdminEventsPanel />
+          </div>
+        )}
 
         {/* 2. TAB: Verifikasi Usaha Baru (Approval Queue) */}
         {activeTab === 'submissions' && (
