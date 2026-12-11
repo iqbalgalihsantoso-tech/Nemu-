@@ -9,7 +9,7 @@
       "destination": "/api/index.mjs"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|uploads/).*)",
       "destination": "/index.html"
     }
   ]
