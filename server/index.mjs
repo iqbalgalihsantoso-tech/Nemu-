@@ -148,7 +148,13 @@ app.get('/api/admin/overview', authenticate, authorizeRoles('ADMIN'), (req, res)
   });
 });
 
-if (process.env.NODE_ENV !== 'test') {
+// Global JSON error handler so Vercel/Express never returns HTML on API errors
+app.use((err, _req, res, _next) => {
+  console.error('[API Error]', err);
+  res.status(500).json({ error: 'Terjadi kesalahan pada server.', detail: err?.message });
+});
+
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`NEMU API server running on http://localhost:${PORT}`);
   });

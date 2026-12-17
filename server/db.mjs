@@ -3,7 +3,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import initSqlJs from 'sql.js';
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'nemu-data')
+  : path.resolve(process.cwd(), 'server', 'data');
 const DB_PATH = path.join(DATA_DIR, 'nemu.sqlite');
 
 let dbInstance = null;
@@ -33,7 +35,12 @@ export function saveDb() {
 export async function getDb() {
   if (dbInstance) return dbInstance;
 
-  const SQL = await initSqlJs();
+  const SQL = await initSqlJs({
+    locateFile: (file) => {
+      const resolved = path.resolve(process.cwd(), 'node_modules/sql.js/dist', file);
+      return fs.existsSync(resolved) ? resolved : file;
+    },
+  });
   fs.mkdirSync(DATA_DIR, { recursive: true });
 
   if (fs.existsSync(DB_PATH)) {
