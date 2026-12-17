@@ -555,7 +555,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({
           )}
 
           {/* 5. Event Saya */}
-          {activeNav === 'events' && <OwnerEventsPanel />}
+          {activeNav === 'events' && <OwnerEventsPanel activePlace={activePlace} />}
 
           {/* 6. Promo & Voucher (Badge: Segera Hadir) */}
           {activeNav === 'promo' && (

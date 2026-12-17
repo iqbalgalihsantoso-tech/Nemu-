@@ -327,8 +327,29 @@ router.post('/owner/events', authenticate, authorizeRoles('OWNER', 'USER'), asyn
   }
 
   const db = await getDb();
-  // Verify ownership of business_id (prevent IDOR)
-  const biz = queryOne(db, 'SELECT id, owner_id FROM businesses WHERE id = ?', [data.business_id]);
+  // Verify ownership of business_id (prevent IDOR), or auto-register frontend-submitted business
+  let biz = queryOne(db, 'SELECT id, owner_id FROM businesses WHERE id = ?', [data.business_id]);
+  if (!biz && req.body?.business_name) {
+    const nowBiz = new Date().toISOString();
+    const bizSlug = `${slugify(req.body.business_name)}-${data.business_id.slice(-6)}`;
+    db.run(
+      `INSERT INTO businesses (id, owner_id, name, slug, category, district, address, description, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        data.business_id,
+        req.user.id,
+        String(req.body.business_name).trim(),
+        bizSlug,
+        'Kafe',
+        'Bandar Lampung',
+        data.location || 'Bandar Lampung',
+        'Usaha terdaftar melalui NEMU',
+        nowBiz,
+        nowBiz,
+      ]
+    );
+    biz = { id: data.business_id, owner_id: req.user.id };
+  }
   if (!biz || biz.owner_id !== req.user.id) {
     return res.status(403).json({ error: 'Anda tidak memiliki akses ke tempat usaha ini.' });
   }

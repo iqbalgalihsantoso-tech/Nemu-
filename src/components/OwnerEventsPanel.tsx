@@ -14,7 +14,7 @@ import {
   Ticket,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { NemuEvent, EventCategory, EventStatus } from '../types';
+import { NemuEvent, EventCategory, EventStatus, Place } from '../types';
 import {
   EVENT_CATEGORIES,
   EVENT_STATUS_LABELS,
@@ -30,7 +30,11 @@ interface OwnerBusiness {
   district: string;
 }
 
-export const OwnerEventsPanel: React.FC = () => {
+interface OwnerEventsPanelProps {
+  activePlace?: Place;
+}
+
+export const OwnerEventsPanel: React.FC<OwnerEventsPanelProps> = ({ activePlace }) => {
   const { token } = useAuth();
   const [events, setEvents] = useState<NemuEvent[]>([]);
   const [businesses, setBusinesses] = useState<OwnerBusiness[]>([]);
@@ -76,7 +80,18 @@ export const OwnerEventsPanel: React.FC = () => {
       ]);
       const bizData = await bizRes.json();
       const evtData = await evtRes.json();
-      if (bizRes.ok) setBusinesses(bizData.businesses || []);
+      if (bizRes.ok) {
+        const fetched = bizData.businesses || [];
+        if (activePlace && !fetched.some((b: { id: string }) => b.id === activePlace.id)) {
+          fetched.unshift({
+            id: activePlace.id,
+            name: activePlace.name,
+            address: activePlace.address,
+            district: activePlace.district,
+          });
+        }
+        setBusinesses(fetched);
+      }
       if (evtRes.ok) setEvents(evtData.events || []);
     } catch {
       setNotice({ type: 'error', text: 'Gagal memuat data event.' });
@@ -208,6 +223,7 @@ export const OwnerEventsPanel: React.FC = () => {
         registration_url: registrationUrl.trim() || null,
         contact_information: contactInfo.trim() || null,
         additional_information: additionalInfo.trim() || null,
+        business_name: businesses.find((b) => b.id === businessId)?.name || activePlace?.name || null,
         status: targetStatus,
       };
 
