@@ -152,6 +152,13 @@ app.get('/api/admin/overview', authenticate, authorizeRoles('ADMIN'), (req, res)
   });
 });
 
+app.use((err, _req, res, _next) => {
+  console.error('Unhandled API error:', err);
+  res.status(err.status || 500).json({
+    error: err.message || 'Terjadi kesalahan internal pada server.',
+  });
+});
+
 if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`NEMU API server running on http://localhost:${PORT}`);

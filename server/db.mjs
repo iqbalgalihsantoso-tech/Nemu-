@@ -35,7 +35,9 @@ export function saveDb() {
 export async function getDb() {
   if (dbInstance) return dbInstance;
 
-  const SQL = await initSqlJs();
+  const SQL = await initSqlJs({
+    locateFile: (file) => path.resolve(process.cwd(), 'node_modules', 'sql.js', 'dist', file),
+  });
   fs.mkdirSync(DATA_DIR, { recursive: true });
 
   if (fs.existsSync(DB_PATH)) {
