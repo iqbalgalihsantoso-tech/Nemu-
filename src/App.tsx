@@ -53,7 +53,17 @@ export const App: React.FC = () => {
   useEffect(() => {
     setIsShimmering(true);
     const timer = setTimeout(() => setIsShimmering(false), 180);
-    return () => clearTimeout(timer);
+    const ownedPlaces = user
+    ? places.filter((p) =>
+        submissions.some(
+          (s) =>
+            s.ownerName?.toLowerCase() === user.name.toLowerCase() &&
+            s.businessName.toLowerCase() === p.name.toLowerCase()
+        )
+      )
+    : [];
+
+  return () => clearTimeout(timer);
   }, [criteria]);
 
   // Scroll to top when selected place changes
@@ -251,6 +261,16 @@ export const App: React.FC = () => {
             (s) => s.ownerName?.toLowerCase() === user.name.toLowerCase()
           )))
   );
+
+  const ownedPlaces = user
+    ? places.filter((p) =>
+        submissions.some(
+          (s) =>
+            s.ownerName?.toLowerCase() === user.name.toLowerCase() &&
+            s.businessName.toLowerCase() === p.name.toLowerCase()
+        )
+      )
+    : [];
 
   return (
     <div className="min-h-screen flex flex-col bg-nemu-bg font-sans text-slate-900 selection:bg-amber-100 selection:text-amber-900">
@@ -472,7 +492,7 @@ export const App: React.FC = () => {
             {/* VIEW 5: BUSINESS CENTER (OWNER & REGISTERED USER) */}
             {currentTab === 'business' && canManageBusiness && (
               <BusinessDashboard
-                places={places}
+                places={ownedPlaces}
                 onOpenPlaceDetail={(p) => setSelectedPlace(p)}
                 onUpdateMenu={handleUpdateMenu}
                 onUpdateProfile={handleUpdateProfile}
