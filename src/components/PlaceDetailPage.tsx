@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
-import { Place } from '../types';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Place, NemuEvent } from '../types';
 import { PlaceCard } from './PlaceCard';
+import { formatEventDate, formatEventTime, formatTicketPrice } from '../utils/eventUtils';
 import { 
   MapPin, ShieldCheck, Clock, ExternalLink, MessageSquare, Share2, 
   AlertCircle, ChevronRight, Sparkles, CheckCircle2, ChevronLeft, 
-  X, Wifi, Zap, Wind, Users, Coffee, Utensils, Navigation
+  X, Wifi, Zap, Wind, Users, Coffee, Utensils, Navigation, Calendar, Ticket
 } from 'lucide-react';
 
 interface PlaceDetailPageProps {
@@ -25,6 +26,27 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
   const [activeTab, setActiveTab] = useState<'menu' | 'facilities' | 'hours' | 'location'>('menu');
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [placeEvents, setPlaceEvents] = useState<NemuEvent[]>([]);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingEvents(true);
+    fetch(`/api/places/${place.id}/events`)
+      .then((res) => (res.ok ? res.json() : { events: [] }))
+      .then((data) => {
+        if (active) setPlaceEvents(data.events || []);
+      })
+      .catch(() => {
+        if (active) setPlaceEvents([]);
+      })
+      .finally(() => {
+        if (active) setLoadingEvents(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [place.id]);
 
   // Format IDR currency
   const formatIDR = (num: number) => {
@@ -523,6 +545,61 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
 
       </div>
 
+      {/* Event & Agenda di Tempat Ini */}
+      <section className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-8 shadow-subtle space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-nemu-navy flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-nemu-accent" />
+              Event & Agenda di Tempat Ini
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">Jadwal acara resmi yang diselenggarakan di {place.name}</p>
+          </div>
+        </div>
+
+        {loadingEvents ? (
+          <p className="text-xs text-slate-500 py-4">Memuat agenda acara...</p>
+        ) : placeEvents.length === 0 ? (
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center">
+            <Calendar className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+            <p className="text-sm font-medium text-slate-600">
+              Belum ada event yang dijadwalkan di tempat ini. Pantau terus untuk informasi acara terbaru!
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {placeEvents.map((evt) => (
+              <div
+                key={evt.id}
+                className="flex gap-3.5 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:shadow-subtle transition-all"
+              >
+                <div className="w-20 h-24 rounded-xl bg-slate-200 overflow-hidden shrink-0">
+                  {evt.poster ? (
+                    <img src={evt.poster} alt={evt.title} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                      <Calendar className="w-5 h-5" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <span className="text-[11px] font-bold text-nemu-accent">{evt.category}</span>
+                  <h3 className="text-sm font-bold text-nemu-navy truncate">{evt.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                    <Clock className="w-3 h-3 shrink-0" />
+                    {formatEventDate(evt.start_datetime)} • {formatEventTime(evt.start_datetime)} WIB
+                  </p>
+                  <p className="text-xs font-semibold text-emerald-700 mt-1 flex items-center gap-1">
+                    <Ticket className="w-3 h-3 shrink-0" />
+                    {formatTicketPrice(evt.ticket_type, evt.ticket_price)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* 4. Footer Konten Detail */}
       <div className="space-y-8 pt-4">
         
@@ -567,6 +644,61 @@ export const PlaceDetailPage: React.FC<PlaceDetailPageProps> = ({
         )}
 
       </div>
+
+      {/* Event & Agenda di Tempat Ini */}
+      <section className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-8 shadow-subtle space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-nemu-navy flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-nemu-accent" />
+              Event & Agenda di Tempat Ini
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">Jadwal acara resmi yang diselenggarakan di {place.name}</p>
+          </div>
+        </div>
+
+        {loadingEvents ? (
+          <p className="text-xs text-slate-500 py-4">Memuat agenda acara...</p>
+        ) : placeEvents.length === 0 ? (
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center">
+            <Calendar className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+            <p className="text-sm font-medium text-slate-600">
+              Belum ada event yang dijadwalkan di tempat ini. Pantau terus untuk informasi acara terbaru!
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {placeEvents.map((evt) => (
+              <div
+                key={evt.id}
+                className="flex gap-3.5 p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:shadow-subtle transition-all"
+              >
+                <div className="w-20 h-24 rounded-xl bg-slate-200 overflow-hidden shrink-0">
+                  {evt.poster ? (
+                    <img src={evt.poster} alt={evt.title} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-slate-400">
+                      <Calendar className="w-5 h-5" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <span className="text-[11px] font-bold text-nemu-accent">{evt.category}</span>
+                  <h3 className="text-sm font-bold text-nemu-navy truncate">{evt.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                    <Clock className="w-3 h-3 shrink-0" />
+                    {formatEventDate(evt.start_datetime)} • {formatEventTime(evt.start_datetime)} WIB
+                  </p>
+                  <p className="text-xs font-semibold text-emerald-700 mt-1 flex items-center gap-1">
+                    <Ticket className="w-3 h-3 shrink-0" />
+                    {formatTicketPrice(evt.ticket_type, evt.ticket_price)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* 2. Sticky CTA Bar di Layar Mobile (Fixed Bottom) */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-elevated z-40 flex items-center gap-2">

@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "functions": {
     "api/index.mjs": {
       "includeFiles": "node_modules/sql.js/dist/sql-wasm.wasm"
@@ -6,5 +7,20 @@
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.mjs" }
+=======
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/uploads/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/((?!api/|uploads/).*)",
+      "destination": "/index.html"
+    }
+>>>>>>> 54c92fc990fcecba534e4442f11ba27379c3ba6d
   ]
 }

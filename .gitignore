@@ -1,1 +1,19 @@
+<<<<<<< HEAD
 .vercel
+=======
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+>>>>>>> 54c92fc990fcecba534e4442f11ba27379c3ba6d

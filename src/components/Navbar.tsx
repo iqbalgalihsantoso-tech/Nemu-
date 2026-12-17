@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { MapPin, PlusCircle, Menu, X, Compass, Layers, Info, Store, ShieldCheck, LogIn, LogOut, User as UserIcon } from 'lucide-react';
+import { MapPin, PlusCircle, Menu, X, Compass, Layers, Info, Store, ShieldCheck, LogIn, LogOut, User as UserIcon, Calendar } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface NavbarProps {
-  currentTab: 'jelajah' | 'kategori' | 'tentang' | 'business' | 'admin';
-  onNavClick: (tab: 'jelajah' | 'kategori' | 'tentang' | 'business' | 'admin') => void;
+  currentTab: 'jelajah' | 'kategori' | 'event' | 'tentang' | 'business' | 'admin';
+  onNavClick: (tab: 'jelajah' | 'kategori' | 'event' | 'tentang' | 'business' | 'admin') => void;
   onOpenClaimModal: () => void;
   onOpenAuthModal: () => void;
 }
@@ -18,7 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
 
-  const handleNav = (tab: 'jelajah' | 'kategori' | 'tentang' | 'business' | 'admin') => {
+  const handleNav = (tab: 'jelajah' | 'kategori' | 'event' | 'tentang' | 'business' | 'admin') => {
     onNavClick(tab);
     setMobileMenuOpen(false);
   };
@@ -72,6 +72,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Layers className="w-4 h-4 text-slate-500" />
               Kategori
+            </button>
+
+            <button
+              onClick={() => handleNav('event')}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                currentTab === 'event'
+                  ? 'text-nemu-navy bg-slate-100 font-bold'
+                  : 'text-slate-600 hover:text-nemu-navy hover:bg-slate-50'
+              }`}
+            >
+              <Calendar className="w-4 h-4 text-nemu-accent" />
+              Event
             </button>
 
             <button
