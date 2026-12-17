@@ -53,25 +53,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     setIsShimmering(true);
     const timer = setTimeout(() => setIsShimmering(false), 180);
-    const canManageBusiness = Boolean(
-    user &&
-      (user.role === 'OWNER' ||
-        (user.role === 'USER' &&
-          submissions.some(
-            (s) =>
-              s.ownerEmail?.toLowerCase() === user.email.toLowerCase() ||
-              s.ownerName?.toLowerCase() === user.name.toLowerCase()
-          )))
-  );
-
-  const handleDeletePlace = (placeId: string) => {
-    setPlaces((prev) => prev.filter((p) => p.id !== placeId));
-    if (selectedPlace?.id === placeId) {
-      setSelectedPlace(null);
-    }
-  };
-
-  return () => clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, [criteria]);
 
   // Scroll to top when selected place changes
@@ -266,18 +248,9 @@ export const App: React.FC = () => {
       (user.role === 'OWNER' ||
         (user.role === 'USER' &&
           submissions.some(
-            (s) =>
-              s.ownerEmail?.toLowerCase() === user.email.toLowerCase() ||
-              s.ownerName?.toLowerCase() === user.name.toLowerCase()
+            (s) => s.ownerName?.toLowerCase() === user.name.toLowerCase()
           )))
   );
-
-  const handleDeletePlace = (placeId: string) => {
-    setPlaces((prev) => prev.filter((p) => p.id !== placeId));
-    if (selectedPlace?.id === placeId) {
-      setSelectedPlace(null);
-    }
-  };
 
   return (
     <div className="min-h-screen flex flex-col bg-nemu-bg font-sans text-slate-900 selection:bg-amber-100 selection:text-amber-900">
