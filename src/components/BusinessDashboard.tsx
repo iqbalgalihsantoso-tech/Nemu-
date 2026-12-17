@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   Store, Eye, Navigation, MessageSquare, Plus, Edit3, CheckCircle, 
   Clock, Coffee, ExternalLink, ShieldCheck, AlertCircle, X, HelpCircle,
-  Tag, Save, FileText, Check, DollarSign, Sparkles, Calendar
+  Tag, Save, FileText, Check, DollarSign, Sparkles, Calendar, Trash2
 } from 'lucide-react';
 import { Place, MenuItem } from '../types';
 import { OwnerEventsPanel } from './OwnerEventsPanel';
@@ -12,6 +12,7 @@ interface BusinessDashboardProps {
   onOpenPlaceDetail: (place: Place) => void;
   onUpdateMenu: (placeId: string, updatedMenu: MenuItem[]) => void;
   onUpdateProfile?: (placeId: string, updatedFields: Partial<Place>) => void;
+  onDeletePlace?: (placeId: string) => void;
 }
 
 export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({
@@ -19,6 +20,7 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({
   onOpenPlaceDetail,
   onUpdateMenu,
   onUpdateProfile,
+  onDeletePlace,
 }) => {
   const [selectedPlaceId, setSelectedPlaceId] = useState<string>(places[0]?.id || '');
   const activePlace = places.find((p) => p.id === selectedPlaceId) || places[0];
@@ -55,6 +57,12 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({
       setEditPriceMax(activePlace.priceRange.max);
     }
   }, [activePlace]);
+
+  const handleDeleteMenuItem = (menuId: string) => {
+    if (!activePlace) return;
+    const updated = activePlace.menu.filter((m) => m.id !== menuId);
+    onUpdateMenu(activePlace.id, updated);
+  };
 
   const formatIDR = (num: number) => {
     return `Rp ${num.toLocaleString('id-ID')}`;
@@ -506,6 +514,16 @@ export const BusinessDashboard: React.FC<BusinessDashboardProps> = ({
                         }`}
                       >
                         {item.isAvailable ? '● Tersedia' : '✕ Habis'}
+                      </button>
+
+                      {/* Hapus Menu */}
+                      <button
+                        onClick={() => handleDeleteMenuItem(item.id)}
+                        className="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition-all flex items-center gap-1"
+                        title="Hapus menu"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
                       </button>
                     </div>
 

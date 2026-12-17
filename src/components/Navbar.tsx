@@ -7,6 +7,7 @@ interface NavbarProps {
   onNavClick: (tab: 'jelajah' | 'kategori' | 'event' | 'tentang' | 'business' | 'admin') => void;
   onOpenClaimModal: () => void;
   onOpenAuthModal: () => void;
+  canManageBusiness?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -14,6 +15,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavClick,
   onOpenClaimModal,
   onOpenAuthModal,
+  canManageBusiness = false,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
@@ -99,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {/* Role-based Portal links */}
-            {user?.role === 'OWNER' && (
+            {(user?.role === 'OWNER' || canManageBusiness) && (
               <>
                 <div className="h-5 w-[1px] bg-slate-200 mx-2" />
                 <button

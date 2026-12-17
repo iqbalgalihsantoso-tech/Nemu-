@@ -53,7 +53,25 @@ export const App: React.FC = () => {
   useEffect(() => {
     setIsShimmering(true);
     const timer = setTimeout(() => setIsShimmering(false), 180);
-    return () => clearTimeout(timer);
+    const canManageBusiness = Boolean(
+    user &&
+      (user.role === 'OWNER' ||
+        (user.role === 'USER' &&
+          submissions.some(
+            (s) =>
+              s.ownerEmail?.toLowerCase() === user.email.toLowerCase() ||
+              s.ownerName?.toLowerCase() === user.name.toLowerCase()
+          )))
+  );
+
+  const handleDeletePlace = (placeId: string) => {
+    setPlaces((prev) => prev.filter((p) => p.id !== placeId));
+    if (selectedPlace?.id === placeId) {
+      setSelectedPlace(null);
+    }
+  };
+
+  return () => clearTimeout(timer);
   }, [criteria]);
 
   // Scroll to top when selected place changes
@@ -243,6 +261,24 @@ export const App: React.FC = () => {
     );
   };
 
+  const canManageBusiness = Boolean(
+    user &&
+      (user.role === 'OWNER' ||
+        (user.role === 'USER' &&
+          submissions.some(
+            (s) =>
+              s.ownerEmail?.toLowerCase() === user.email.toLowerCase() ||
+              s.ownerName?.toLowerCase() === user.name.toLowerCase()
+          )))
+  );
+
+  const handleDeletePlace = (placeId: string) => {
+    setPlaces((prev) => prev.filter((p) => p.id !== placeId));
+    if (selectedPlace?.id === placeId) {
+      setSelectedPlace(null);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-nemu-bg font-sans text-slate-900 selection:bg-amber-100 selection:text-amber-900">
       
@@ -259,6 +295,7 @@ export const App: React.FC = () => {
         }}
         onOpenClaimModal={() => setIsClaimModalOpen(true)}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        canManageBusiness={canManageBusiness}
       />
 
       {/* Main Content Router */}
@@ -459,13 +496,14 @@ export const App: React.FC = () => {
               </div>
             )}
 
-            {/* VIEW 5: BUSINESS CENTER (OWNER ONLY) */}
-            {currentTab === 'business' && user?.role === 'OWNER' && (
+            {/* VIEW 5: BUSINESS CENTER (OWNER & REGISTERED USER) */}
+            {currentTab === 'business' && canManageBusiness && (
               <BusinessDashboard
                 places={places}
                 onOpenPlaceDetail={(p) => setSelectedPlace(p)}
                 onUpdateMenu={handleUpdateMenu}
                 onUpdateProfile={handleUpdateProfile}
+                onDeletePlace={handleDeletePlace}
               />
             )}
 

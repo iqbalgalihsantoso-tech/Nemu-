@@ -253,7 +253,7 @@ router.get('/places/:placeId/events', async (req, res) => {
 // ==========================================
 
 // List businesses owned by the logged-in owner
-router.get('/owner/businesses', authenticate, authorizeRoles('OWNER'), async (req, res) => {
+router.get('/owner/businesses', authenticate, authorizeRoles('OWNER', 'USER'), async (req, res) => {
   const db = await getDb();
   const businesses = queryAll(
     db,
@@ -265,7 +265,7 @@ router.get('/owner/businesses', authenticate, authorizeRoles('OWNER'), async (re
 });
 
 // Upload event poster (base64 data URL)
-router.post('/owner/events/upload-poster', authenticate, authorizeRoles('OWNER'), async (req, res) => {
+router.post('/owner/events/upload-poster', authenticate, authorizeRoles('OWNER', 'USER'), async (req, res) => {
   const { dataUrl } = req.body || {};
   if (!dataUrl || typeof dataUrl !== 'string') {
     return res.status(400).json({ error: 'File poster tidak ditemukan.' });
@@ -293,7 +293,7 @@ router.post('/owner/events/upload-poster', authenticate, authorizeRoles('OWNER')
 });
 
 // List owner's events
-router.get('/owner/events', authenticate, authorizeRoles('OWNER'), async (req, res) => {
+router.get('/owner/events', authenticate, authorizeRoles('OWNER', 'USER'), async (req, res) => {
   const db = await getDb();
   syncCompletedEvents(db);
   saveDb();
@@ -320,7 +320,7 @@ router.get('/owner/events', authenticate, authorizeRoles('OWNER'), async (req, r
 });
 
 // Create event (draft or pending)
-router.post('/owner/events', authenticate, authorizeRoles('OWNER'), async (req, res) => {
+router.post('/owner/events', authenticate, authorizeRoles('OWNER', 'USER'), async (req, res) => {
   const { errors, data } = validateEventPayload(req.body || {});
   if (errors.length > 0) {
     return res.status(400).json({ error: errors[0], errors });
@@ -363,7 +363,7 @@ router.post('/owner/events', authenticate, authorizeRoles('OWNER'), async (req, 
 });
 
 // Update owner's event
-router.put('/owner/events/:id', authenticate, authorizeRoles('OWNER'), async (req, res) => {
+router.put('/owner/events/:id', authenticate, authorizeRoles('OWNER', 'USER'), async (req, res) => {
   const db = await getDb();
   const existing = queryOne(db, 'SELECT * FROM events WHERE id = ?', [req.params.id]);
   if (!existing) {
@@ -419,7 +419,7 @@ router.put('/owner/events/:id', authenticate, authorizeRoles('OWNER'), async (re
 });
 
 // Delete owner's event
-router.delete('/owner/events/:id', authenticate, authorizeRoles('OWNER'), async (req, res) => {
+router.delete('/owner/events/:id', authenticate, authorizeRoles('OWNER', 'USER'), async (req, res) => {
   const db = await getDb();
   const existing = queryOne(db, 'SELECT id, owner_id FROM events WHERE id = ?', [req.params.id]);
   if (!existing) {
