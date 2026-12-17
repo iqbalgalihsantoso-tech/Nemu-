@@ -354,7 +354,7 @@ router.post('/owner/events', authenticate, authorizeRoles('OWNER', 'USER'), asyn
     return res.status(403).json({ error: 'Anda tidak memiliki akses ke tempat usaha ini.' });
   }
 
-  const requestedStatus = req.body?.status === 'pending' ? 'pending' : 'draft';
+  const requestedStatus = req.body?.status === 'pending' || req.body?.status === 'approved' ? 'approved' : 'draft';
   const id = `evt-${crypto.randomUUID()}`;
   const slug = `${slugify(data.title)}-${id.slice(-6)}`;
   const now = new Date().toISOString();
